@@ -1,7 +1,9 @@
 <?php
-// Cargar controladores
+session_start();
 require_once "../Controllers/inicioSesionController.php";
 require_once "../Controllers/contratoController.php";
+// Cargar controladores
+
 
 // Acción por defecto
 $action = $_GET["action"] ?? "login";

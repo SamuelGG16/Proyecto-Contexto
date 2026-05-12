@@ -191,4 +191,92 @@ class Contrato
         $stmt->execute();
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
+
+
+    ////////////SAMUEL//////////////
+
+    public function firmarContrato($idContrato, $idUsuario, $contenidoContrato) {
+    // Generar hash SHA256
+    $hashFirma = hash('sha256', $contenidoContrato . $idUsuario . time());
+
+    // Insertar registro en firmas_contratos
+    $sql = "INSERT INTO firmas_contratos (id_contrato, id_usuario, hash_firma, imagen_firma, fecha_firma) 
+        VALUES (:idContrato, :idUsuario, :hashFirma, '', NOW())";
+    $stmt = $this->conn->prepare($sql);
+    $stmt->bindParam(":idContrato", $idContrato, PDO::PARAM_INT);
+    $stmt->bindParam(":idUsuario", $idUsuario, PDO::PARAM_INT);
+    $stmt->bindParam(":hashFirma", $hashFirma);
+    $stmt->execute();
+
+    // Actualizar estado del contrato
+    $sqlUpdate = "UPDATE contratos SET estado_contrato = 'Firmado' WHERE id_contrato = :idContrato";
+    $stmtUpdate = $this->conn->prepare($sqlUpdate);
+    $stmtUpdate->bindParam(":idContrato", $idContrato, PDO::PARAM_INT);
+    $stmtUpdate->execute();
+
+    return $hashFirma;
+}
+
+public function obtenerTodasLasFirmas() {
+    $sql = "SELECT * FROM firmas_contratos ORDER BY fecha_firma DESC";
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+public function registrarLog($idUsuario, $accion, $entidad, $entidadId, $detalles) {
+    $sql = "INSERT INTO logs (id_usuario, accion, entidad, entidad_id, detalles, ip_origen, created_at)
+            VALUES (:idUsuario, :accion, :entidad, :entidadId, :detalles, :ip_origen, NOW())";
+    $stmt = $this->conn->prepare($sql);
+    $stmt->bindParam(":idUsuario", $idUsuario, PDO::PARAM_INT);
+    $stmt->bindParam(":accion", $accion);
+    $stmt->bindParam(":entidad", $entidad);
+    $stmt->bindParam(":entidadId", $entidadId, PDO::PARAM_INT);
+    $stmt->bindParam(":detalles", $detalles);
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+    $stmt->bindParam(":ip_origen", $ip);
+    $stmt->execute();
+}
+
+public function obtenerLogs($search = null, $accion = null) {
+    $sql = "SELECT l.*, u.nombre_usuario 
+            FROM logs l
+            LEFT JOIN usuarios u ON l.id_usuario = u.id_usuario";
+    
+    $conditions = [];
+    $params = [];
+
+    // Filtro por texto (buscar en varias columnas)
+    if ($search) {
+        $conditions[] = "(l.accion LIKE :search 
+                         OR l.entidad LIKE :search 
+                         OR u.nombre_usuario LIKE :search 
+                         OR l.detalles LIKE :search)";
+        $params[':search'] = "%$search%";
+    }
+
+    // Filtro por tipo de acción específico
+    if ($accion) {
+        $conditions[] = "l.accion = :accion";
+        $params[':accion'] = $accion;
+    }
+
+    // Si hay condiciones, las añadimos al SQL
+    if (!empty($conditions)) {
+        $sql .= " WHERE " . implode(" AND ", $conditions);
+    }
+
+    $sql .= " ORDER BY l.created_at DESC";
+
+    $stmt = $this->conn->prepare($sql);
+
+    // Bind de parámetros
+    foreach ($params as $key => $value) {
+        $stmt->bindValue($key, $value);
+    }
+
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
 }

@@ -6,7 +6,7 @@ class ContratoController
 
     public function guardar()
     {
-        session_start();
+        
         if (!isset($_SESSION['usuario_id'])) die("Error: No hay usuario en sesión");
 
         $titulo      = $_POST['titulo'];
@@ -17,12 +17,13 @@ class ContratoController
         $contratoModel = new Contrato();
         $contratoId = $contratoModel->insertarContrato($titulo, $proveedor, $descripcion, $_SESSION['usuario_id']);
         if (!empty($usuarios)) $contratoModel->insertarPartes($contratoId, $usuarios);
-
+        
+        $contratoModel->registrarLog($_SESSION['usuario_id'], "Creación", "Contrato", $contratoId, "Contrato creado");
         header("Location: index.php?controller=Contrato&action=listar");
     }
 
     public function listar() {
-    session_start();
+   
     if (!isset($_SESSION['usuario_id'])) die("Error: No hay usuario en sesión");
 
     $contratoModel = new Contrato();
@@ -41,12 +42,14 @@ class ContratoController
         $contrato['fecha_firma'] = $contratoModel->obtenerFechaFirma($contrato['id_contrato']);
     }
 
+    
+
     include "../Views/src/contratos/contratos.php";
 }
 
     public function editar()
     {
-        session_start();
+       
         if (!isset($_SESSION['usuario_id'])) die("Error: No hay usuario en sesión");
 
         $id = (int)$_GET['id'];
@@ -61,7 +64,7 @@ class ContratoController
 
     public function actualizar()
     {
-        session_start();
+       
         if (!isset($_SESSION['usuario_id'])) die("Error: No hay usuario en sesión");
 
         $id          = (int)$_POST['id_contrato'];
@@ -74,6 +77,7 @@ class ContratoController
         $contratoModel->actualizarContrato($id, $titulo, $proveedor, $descripcion);
         $contratoModel->eliminarPartes($id);
         if (!empty($usuarios)) $contratoModel->insertarPartes($id, $usuarios);
+        $contratoModel->registrarLog($_SESSION['usuario_id'], "Edición", "Contrato", $id, "Contrato actualizado");
 
         // ✅ Mensaje de éxito en sesión
         $_SESSION['mensaje'] = "Contrato actualizado correctamente.";
@@ -84,7 +88,7 @@ class ContratoController
     }
     public function firmar()
     {
-        session_start();
+      
         if (!isset($_SESSION['usuario_id'])) die("Error: No hay usuario en sesión");
 
         $id            = (int)$_GET['id'];
@@ -105,7 +109,7 @@ class ContratoController
 
     public function procesarFirma()
     {
-        session_start();
+       
         if (!isset($_SESSION['usuario_id'])) die("Error: No hay usuario en sesión");
 
         $id            = (int)$_POST['id_contrato'];
@@ -148,6 +152,7 @@ class ContratoController
 
         $contratoModel->registrarFirma($id, $_SESSION['usuario_id'], $nombreArchivo);
         $contratoModel->cambiarEstado($id, 'Firmado');
+        $contratoModel->registrarLog($_SESSION['usuario_id'], "Firma", "Contrato", $id, "Contrato firmado");
 
         $_SESSION['mensaje']      = "Contrato firmado correctamente.";
         $_SESSION['tipo_mensaje'] = "success";
@@ -157,7 +162,7 @@ class ContratoController
 
     public function ver()
 {
-    session_start();
+   
     if (!isset($_SESSION['usuario_id'])) die("Error: No hay usuario en sesión");
 
     $id            = (int)$_GET['id'];
@@ -166,6 +171,7 @@ class ContratoController
     $partes        = $contratoModel->obtenerPartes($id);
     $fechaFirma    = $contratoModel->obtenerFechaFirma($id);
     $firma = $contratoModel->obtenerFirma($id);
+    $contratoModel->registrarLog($_SESSION['usuario_id'], "Consulta", "Contrato", $id, "Contrato consultado");
 
     if (!$contrato) die("Contrato no encontrado");
 
@@ -173,17 +179,55 @@ class ContratoController
 }
 
     public function validar() {
-    session_start();
+
     if (!isset($_SESSION['usuario_id'])) die("Error: No hay usuario en sesión");
 
     $id            = (int)$_GET['id'];
     $contratoModel = new Contrato();
     $contratoModel->cambiarEstado($id, 'Validado');
     $contratoModel->registrarFechaValidacion($id); // ← nuevo
+    $contratoModel->registrarLog($_SESSION['usuario_id'], "Validación", "Contrato", $id, "Contrato validado");
 
     $_SESSION['mensaje']      = "Contrato validado correctamente.";
     $_SESSION['tipo_mensaje'] = "success";
     header("Location: index.php?controller=Contrato&action=listar");
     exit();
+}
+
+
+///////////////SAMUEL//////////////
+public function blockchain() {
+    $contratoModel = new Contrato();
+    // en vez de filtrar por contrato, traemos todas
+    $firmas = $contratoModel->obtenerTodasLasFirmas();
+    include "../Views/src/blockchain/blockchain.php";
+}
+
+public function registrarHash() {
+ 
+    if (!isset($_SESSION['usuario_id'])) {
+        die("Error: No hay usuario en sesión");
+    }
+
+    $contratoModel = new Contrato();
+    $idContrato = $_POST['id_contrato'] ?? null;
+    $contenidoContrato = $_POST['contenido'] ?? null;
+    
+
+    if (!$idContrato || !$contenidoContrato) {
+        die("Error: Datos incompletos para generar hash");
+    }
+
+    $hash = $contratoModel->firmarContrato($idContrato, $_SESSION['usuario_id'], $contenidoContrato);
+    echo "Hash generado y guardado: " . $hash;
+}
+
+public function auditoria() {
+    $contratoModel = new Contrato();
+    $logs = $contratoModel->obtenerLogs();
+    $search = $_GET['search'] ?? null;
+    $accion = $_GET['accion'] ?? null; // si agregas un select para acción
+    $logs = $contratoModel->obtenerLogs($search, $accion);
+    include  "../Views/src/auditoria/auditorias.php";
 }
 }
