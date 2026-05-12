@@ -177,7 +177,7 @@
                 <h3 class="fw-bold mb-0">Nuevo Contrato</h3>
                 <p class="text-muted mb-0">Complete la información del nuevo contrato</p>
               </div>
-              <a href="contratos.php" class="btn btn-outline-secondary">Cancelar</a>
+              <a href="../../index.php?controller=Contrato&action=listar" class="btn btn-outline-secondary">Cancelar</a>
             </div>
           </div>
           <hr>

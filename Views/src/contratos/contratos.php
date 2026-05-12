@@ -1,8 +1,15 @@
+<?php if (session_status() === PHP_SESSION_NONE) session_start(); ?>
+<?php
+/** @var array $contratos */
+/** @var int $pagina */
+/** @var int $totalPaginas */
+/** @var string|null $busqueda */
+/** @var string|null $estado */
+?>
 <!doctype html>
 <html lang="en">
 
 <head>
-  <!-- Required meta tags -->
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
   <meta content="Codescandy" name="author" />
@@ -14,7 +21,6 @@
     integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
     crossorigin="anonymous"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <!-- Favicon icon-->
   <link rel="apple-touch-icon" sizes="57x57" href="src/assets/images/favicon/apple-icon-57x57.png" />
   <link rel="apple-touch-icon" sizes="60x60" href="src/assets/images/favicon/apple-icon-60x60.png" />
   <link rel="apple-touch-icon" sizes="72x72" href="src/assets/images/favicon/apple-icon-72x72.png" />
@@ -28,11 +34,9 @@
   <link rel="icon" type="image/png" sizes="32x32" href="src/assets/images/favicon/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="96x96" href="src/assets/images/favicon/favicon-96x96.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="src/assets/images/favicon/favicon-16x16.png" />
-
   <meta name="msapplication-TileColor" content="#ffffff" />
   <meta name="msapplication-TileImage" content="src/assets/images/favicon/ms-icon-144x144.png" />
   <meta name="theme-color" content="#ffffff" />
-  <!-- Color modes -->
   <script src="../src/assets/js/vendors/color-modes.js"></script>
   <script>
     if (localStorage.getItem("sidebarExpanded") === "false") {
@@ -43,36 +47,27 @@
       document.documentElement.classList.add("expanded");
     }
   </script>
-  <!-- Libs CSS -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="node_modules/simplebar/dist/simplebar.min.css" />
   <link rel="stylesheet" href="node_modules/@tabler/icons-webfont/tabler-icons.min.css" />
-
-  <!-- Theme CSS -->
-  <!-- build:css ./assets/css/theme.min.css -->
   <link rel="stylesheet" href="src/assets/css/theme.css" />
-  <!-- endbuild -->
 </head>
 
 <style>
   .sideBarOriginal {
     background-color: #011736 !important;
-    /* gris oscuro/negro */
     color: #ffffff;
-    /* texto en blanco */
   }
 
   .sideBarOriginal .nav-link {
     color: #ffffff;
-    /* enlaces en blanco */
   }
 
   .sideBarOriginal .nav-link:hover {
     background-color: #333333;
-    /* tono más claro al pasar el mouse */
   }
 
   .offcanvasNav {
@@ -86,7 +81,6 @@
 </style>
 
 <body>
-  <!-- Vertical sideBar -->
   <div>
     <div id="miniSidebar" class="sideBarOriginal">
       <div class="brand-logo">
@@ -100,13 +94,11 @@
         </a>
       </div>
       <ul class="navbar-nav flex-column">
-        <!-- Dashboard -->
         <li class="nav-item">
           <a class="nav-link" href="src/dashboard/dashboard.php">
             <span class="nav-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
-                class="icon icon-tabler icon-tabler-home">
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                 <path d="M5 12l5 -5l5 5v5a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z" />
                 <path d="M9 21h6" />
@@ -115,13 +107,11 @@
             <span class="text">Dashboard</span>
           </a>
         </li>
-        <!-- Contratos -->
         <li class="nav-item">
           <a class="nav-link">
             <span class="nav-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
-                class="icon icon-tabler icon-tabler-file-text">
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                 <path d="M14 3v4a1 1 0 0 0 1 1h4" />
                 <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
@@ -133,13 +123,11 @@
             <span class="text">Contratos</span>
           </a>
         </li>
-        <!-- Blockchain -->
         <li class="nav-item">
           <a class="nav-link" href="../pages/blockchain.html">
             <span class="nav-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
-                class="icon icon-tabler icon-tabler-link">
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                 <path d="M10 14a3 3 0 0 1 0 -4l4 -4a3 3 0 0 1 4 4l-4 4a3 3 0 0 1 -4 0" />
                 <path d="M14 10a3 3 0 0 1 0 4l-4 4a3 3 0 0 1 -4 -4l4 -4a3 3 0 0 1 4 0" />
@@ -148,13 +136,11 @@
             <span class="text">Blockchain</span>
           </a>
         </li>
-        <!-- Auditoría -->
         <li class="nav-item">
           <a class="nav-link" href="../pages/auditoria.html">
             <span class="nav-icon">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
-                class="icon icon-tabler icon-tabler-list-check">
+                stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                 <path d="M3 6h18" />
                 <path d="M3 12h18" />
@@ -168,16 +154,24 @@
       </ul>
     </div>
   </div>
-  <!-- Main Content -->
+
   <div id="content" class="position-relative h-100">
-    <!-- container -->
     <div class="custom-container">
-      <!-- row -->
       <div class="row mb-6 g-6">
         <div class="col-xl-12 col-lg-6">
           <div class="container my-5">
             <div class="card shadow-sm">
               <div class="card-body d-flex flex-column gap-4">
+
+                <!-- ✅ ALERTA DE SESIÓN -->
+                <?php if (isset($_SESSION['mensaje'])): ?>
+                  <div class="alert alert-<?= $_SESSION['tipo_mensaje'] ?> alert-dismissible fade show" role="alert">
+                    <?= $_SESSION['mensaje'] ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                  </div>
+                  <?php unset($_SESSION['mensaje'], $_SESSION['tipo_mensaje']); ?>
+                <?php endif; ?>
+
                 <!-- Encabezado -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
                   <div>
@@ -193,18 +187,15 @@
                   <form method="GET" action="index.php" class="d-flex w-100">
                     <input type="hidden" name="controller" value="Contrato">
                     <input type="hidden" name="action" value="listar">
-
-                    <input type="text" name="search" class="form-control w-50" 
-                          placeholder="Buscar contratos..." 
-                          value="<?= htmlspecialchars($_GET['search'] ?? '') ?>" />
-
+                    <input type="text" name="search" class="form-control w-50"
+                      placeholder="Buscar contratos..."
+                      value="<?= htmlspecialchars($_GET['search'] ?? '') ?>" />
                     <select name="estado" class="form-select w-25 ms-2">
                       <option value="">Todos</option>
                       <option value="Borrador" <?= ($_GET['estado'] ?? '') == 'Borrador' ? 'selected' : '' ?>>Borrador</option>
-                      <option value="Firmado" <?= ($_GET['estado'] ?? '') == 'Firmado' ? 'selected' : '' ?>>Firmado</option>
+                      <option value="Firmado" <?= ($_GET['estado'] ?? '') == 'Firmado'  ? 'selected' : '' ?>>Firmado</option>
                       <option value="Validado" <?= ($_GET['estado'] ?? '') == 'Validado' ? 'selected' : '' ?>>Validado</option>
                     </select>
-
                     <button type="submit" class="btn btn-outline-secondary ms-2">Filtrar</button>
                   </form>
                 </div>
@@ -217,6 +208,8 @@
                         <th scope="col">Título</th>
                         <th scope="col">Estado</th>
                         <th scope="col">Fecha de creación</th>
+                        <th scope="col">Fecha de firma</th>
+                        <th scope="col">Fecha de validación</th>
                         <th scope="col">Acciones</th>
                       </tr>
                     </thead>
@@ -228,30 +221,59 @@
                             <td><?= htmlspecialchars($contrato['titulo_contrato']) ?></td>
                             <td>
                               <span class="badge 
-                                <?= $contrato['estado_contrato'] == 'Borrador' ? 'bg-warning-light' : 
-                                  ($contrato['estado_contrato'] == 'Firmado' ? 'bg-success' : 'bg-primary') ?>">
+                                <?= $contrato['estado_contrato'] == 'Borrador' ? 'bg-warning-light' : ($contrato['estado_contrato'] == 'Firmado'  ? 'bg-success' : 'bg-primary') ?>">
                                 <?= $contrato['estado_contrato'] ?>
                               </span>
                             </td>
                             <td><?= date("d/m/Y", strtotime($contrato['fecha_contrato'])) ?></td>
                             <td>
-                              <!-- Botón Ver con icono de ojo -->
-                              <button class="btn btn-sm btn-info" 
-                                      onclick="window.location.href='index.php?controller=Contrato&action=ver&id=<?= $contrato['id_contrato'] ?>'">
+                              <?= $contrato['fecha_firma']
+                                ? date("d/m/Y H:i", strtotime($contrato['fecha_firma']))
+                                : '<span class="text-muted">-</span>' ?>
+                            </td>
+                            <td>
+                              <?= $contrato['fecha_validacion']
+                                ? date("d/m/Y H:i", strtotime($contrato['fecha_validacion']))
+                                : '<span class="text-muted">-</span>' ?>
+                            </td>
+                            <td class="d-flex gap-1">
+
+                              <!-- Ver: siempre visible -->
+                              <button class="btn btn-sm btn-info"
+                                onclick="window.location.href='index.php?controller=Contrato&action=ver&id=<?= $contrato['id_contrato'] ?>'">
                                 <i class="bi bi-eye"></i>
                               </button>
 
-                              <!-- Botón Editar con icono de lápiz -->
-                              <button class="btn btn-sm btn-warning"
-                                      onclick="window.location.href='index.php?controller=Contrato&action=editar&id=<?= $contrato['id_contrato'] ?>'">
-                                <i class="bi bi-pencil"></i>
-                              </button>
+                              <!-- Editar: solo en Borrador -->
+                              <?php if ($contrato['estado_contrato'] == 'Borrador'): ?>
+                                <button class="btn btn-sm btn-warning"
+                                  onclick="window.location.href='index.php?controller=Contrato&action=editar&id=<?= $contrato['id_contrato'] ?>'">
+                                  <i class="bi bi-pencil"></i>
+                                </button>
+                              <?php endif; ?>
+
+                              <!-- ✅ Firmar: solo en Borrador -->
+                              <?php if ($contrato['estado_contrato'] == 'Borrador'): ?>
+                                <button class="btn btn-sm btn-success"
+                                  onclick="window.location.href='index.php?controller=Contrato&action=firmar&id=<?= $contrato['id_contrato'] ?>'">
+                                  <i class="bi bi-pen"></i>
+                                </button>
+                              <?php endif; ?>
+
+                              <!-- ✅ Validar: solo en Firmado -->
+                              <?php if ($contrato['estado_contrato'] == 'Firmado'): ?>
+                                <button class="btn btn-sm btn-primary"
+                                  onclick="if(confirm('¿Validar este contrato?')) window.location.href='index.php?controller=Contrato&action=validar&id=<?= $contrato['id_contrato'] ?>'">
+                                  <i class="bi bi-check-circle"></i>
+                                </button>
+                              <?php endif; ?>
+
                             </td>
                           </tr>
                         <?php endforeach; ?>
                       <?php else: ?>
                         <tr>
-                          <td colspan="5" class="text-center text-muted">No se encontraron contratos</td>
+                          <td colspan="7" class="text-center text-muted">No se encontraron contratos</td>
                         </tr>
                       <?php endif; ?>
                     </tbody>
@@ -261,29 +283,28 @@
                 <nav>
                   <ul class="pagination justify-content-center">
                     <li class="page-item <?= $pagina <= 1 ? 'disabled' : '' ?>">
-                      <a class="page-link" 
-                        href="index.php?controller=Contrato&action=listar&page=<?= $pagina-1 ?>&search=<?= urlencode($_GET['search'] ?? '') ?>&estado=<?= urlencode($_GET['estado'] ?? '') ?>">
+                      <a class="page-link"
+                        href="index.php?controller=Contrato&action=listar&page=<?= $pagina - 1 ?>&search=<?= urlencode($_GET['search'] ?? '') ?>&estado=<?= urlencode($_GET['estado'] ?? '') ?>">
                         Anterior
                       </a>
                     </li>
-
                     <?php for ($i = 1; $i <= $totalPaginas; $i++): ?>
                       <li class="page-item <?= $i == $pagina ? 'active' : '' ?>">
-                        <a class="page-link" 
+                        <a class="page-link"
                           href="index.php?controller=Contrato&action=listar&page=<?= $i ?>&search=<?= urlencode($_GET['search'] ?? '') ?>&estado=<?= urlencode($_GET['estado'] ?? '') ?>">
                           <?= $i ?>
                         </a>
                       </li>
                     <?php endfor; ?>
-
                     <li class="page-item <?= $pagina >= $totalPaginas ? 'disabled' : '' ?>">
-                      <a class="page-link" 
-                        href="index.php?controller=Contrato&action=listar&page=<?= $pagina+1 ?>&search=<?= urlencode($_GET['search'] ?? '') ?>&estado=<?= urlencode($_GET['estado'] ?? '') ?>">
+                      <a class="page-link"
+                        href="index.php?controller=Contrato&action=listar&page=<?= $pagina + 1 ?>&search=<?= urlencode($_GET['search'] ?? '') ?>&estado=<?= urlencode($_GET['estado'] ?? '') ?>">
                         Siguiente
                       </a>
                     </li>
                   </ul>
                 </nav>
+
               </div>
             </div>
           </div>
