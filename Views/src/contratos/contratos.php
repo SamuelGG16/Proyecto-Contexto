@@ -277,9 +277,9 @@
                         </tr>
                       <?php endif; ?>
                     </tbody>
-                    <a href="index.php?controller=Contrato&action=blockchain&id_contrato=<?= $contrato['id_contrato'] ?>" class="btn btn-sm btn-primary">
+                    <a href="index.php?controller=Contrato&action=blockchain" class="btn btn-sm btn-primary">
                       Ver Blockchain
-                        </a>
+                    </a>  
 
                   </table>
                 </div>

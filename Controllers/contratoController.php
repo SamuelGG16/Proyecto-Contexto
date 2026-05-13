@@ -22,6 +22,7 @@ class ContratoController
         header("Location: index.php?controller=Contrato&action=listar");
     }
 
+     //PEQUEÑOA JUSTE///
     public function listar() {
    
     if (!isset($_SESSION['usuario_id'])) die("Error: No hay usuario en sesión");
@@ -37,10 +38,12 @@ class ContratoController
     $contratos      = $contratoModel->listarContratosPorUsuarioPaginado($_SESSION['usuario_id'], $porPagina, $offset, $busqueda, $estado);
     $totalPaginas   = ($totalContratos > 0) ? ceil($totalContratos / $porPagina) : 1;
 
+
+    //samuel//
     // ← nuevo: agregar fecha de firma a cada contrato
-    foreach ($contratos as &$contrato) {
-        $contrato['fecha_firma'] = $contratoModel->obtenerFechaFirma($contrato['id_contrato']);
-    }
+    foreach ($contratos as $index => $contrato) {
+    $contratos[$index]['fecha_firma'] = $contratoModel->obtenerFechaFirma($contrato['id_contrato']);
+}
 
     
 
@@ -197,9 +200,21 @@ class ContratoController
 
 ///////////////SAMUEL//////////////
 public function blockchain() {
+    if (!isset($_SESSION['usuario_id'])) die("Error: No hay usuario en sesión");
     $contratoModel = new Contrato();
     // en vez de filtrar por contrato, traemos todas
-    $firmas = $contratoModel->obtenerTodasLasFirmas();
+     $pagina    = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+    $porPagina = 5;
+    $offset    = ($pagina - 1) * $porPagina;
+    $busqueda  = $_GET['search'] ?? null;
+    $estado    = $_GET['estado'] ?? null;
+
+    // Aquí pasamos el usuario en sesión
+    $firmas = $contratoModel->obtenerFirmasPorUsuario($_SESSION['usuario_id']);
+    $contratos = $contratoModel->listarContratosPorUsuarioPaginado(
+        $_SESSION['usuario_id'], $porPagina, $offset, $busqueda, $estado
+    );
+
     include "../Views/src/blockchain/blockchain.php";
 }
 
@@ -223,11 +238,19 @@ public function registrarHash() {
 }
 
 public function auditoria() {
+    if (!isset($_SESSION['usuario_id'])) {
+        die("Error: No hay usuario en sesión");
+    }
+
     $contratoModel = new Contrato();
-    $logs = $contratoModel->obtenerLogs();
-    $search = $_GET['search'] ?? null;
-    $accion = $_GET['accion'] ?? null; // si agregas un select para acción
-    $logs = $contratoModel->obtenerLogs($search, $accion);
-    include  "../Views/src/auditoria/auditorias.php";
+
+    $busqueda = $_GET['search'] ?? null;
+    $accion   = $_GET['accion'] ?? null;
+
+    $logs = $contratoModel->obtenerLogsPorUsuario($_SESSION['usuario_id'], $busqueda, $accion);
+
+    include "../Views/src/auditoria/auditorias.php";
 }
+
+
 }

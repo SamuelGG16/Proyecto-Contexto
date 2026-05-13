@@ -144,6 +144,60 @@ class Contrato
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+//samuel//
+
+    // Obtener todas las firmas de los contratos de un usuario
+public function obtenerFirmasPorUsuario($idUsuario) {
+    $sql = "SELECT f.id_firma, f.hash_firma, f.fecha_firma, f.id_contrato
+            FROM firmas_contratos f
+            INNER JOIN contratos c ON f.id_contrato = c.id_contrato
+            WHERE c.id_usuario = :idUsuario
+            ORDER BY f.fecha_firma DESC";
+    $stmt = $this->conn->prepare($sql);
+    $stmt->bindParam(":idUsuario", $idUsuario, PDO::PARAM_INT);
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+public function obtenerLogsPorUsuario($idUsuario, $busqueda = null, $accion = null) {
+    $sql = "SELECT 
+                l.created_at,
+                l.accion,
+                l.entidad_id,
+                l.detalles,
+                l.ip_origen,
+                u.nombre_usuario
+            FROM logs l
+            LEFT JOIN usuarios u ON l.id_usuario = u.id_usuario
+            WHERE l.id_usuario = :idUsuario";
+
+    if (!empty($busqueda)) {
+        $sql .= " AND (l.accion LIKE :busqueda OR l.detalles LIKE :busqueda)";
+    }
+    if (!empty($accion)) {
+        $sql .= " AND l.accion = :accion";
+    }
+
+    $sql .= " ORDER BY l.created_at DESC";
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->bindParam(":idUsuario", $idUsuario, PDO::PARAM_INT);
+
+    if (!empty($busqueda)) {
+        $like = "%$busqueda%";
+        $stmt->bindParam(":busqueda", $like);
+    }
+    if (!empty($accion)) {
+        $stmt->bindParam(":accion", $accion);
+    }
+
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
+// samuel //
+
     // Contar contratos
     public function contarContratosPorUsuario($idUsuario, $busqueda = null, $estado = null)
     {

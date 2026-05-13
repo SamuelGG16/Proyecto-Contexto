@@ -19,11 +19,14 @@ class Usuario {
 
         $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($usuario && password_verify($password, $usuario["contraseña_usuario"])) {
-            // Retornamos todo el registro para usar id_usuario en sesión
-            return $usuario;
-        }
-        return false;
+        //samuel//
+
+        if ($usuario && (
+    $password === $usuario["contraseña_usuario"] || 
+    password_verify($password, $usuario["contraseña_usuario"])
+)) {
+    return $usuario;
+}
     }
 }
 ?>

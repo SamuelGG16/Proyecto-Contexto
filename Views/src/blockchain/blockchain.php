@@ -163,7 +163,7 @@
         <tr>
             <td><?= $firma['id_firma'] ?></td>
             <td><?= $firma['hash_firma'] ?></td>
-            <td><?= $firma['id_usuario'] ?></td>
+            <td><?= $firma['id_contrato'] ?></td>
             <td><?= $firma['fecha_firma'] ?></td>
         </tr>
         <?php endforeach; ?>

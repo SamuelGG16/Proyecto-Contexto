@@ -194,7 +194,7 @@
                     <tr>
                         <td><?= date("d/m/Y H:i", strtotime($log['created_at'])) ?></td>
                         <td><?= htmlspecialchars($log['accion']) ?></td>
-                        <td><?= htmlspecialchars($log['entidad']) ?></td>
+                        <td><?= htmlspecialchars($log['entidad_id']) ?></td>
                         <td><?= $log['entidad_id'] ?></td>
                         <td><?= htmlspecialchars($log['nombre_usuario'] ?? 'Sistema') ?></td>
                         <td><?= htmlspecialchars($log['detalles']) ?></td>
